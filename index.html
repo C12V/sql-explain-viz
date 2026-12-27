@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Visualizador local de planos PostgreSQL EXPLAIN ANALYZE JSON e SQLite EXPLAIN QUERY PLAN." />
+    <title>sql-explain-viz — Diagnostico de planos SQL</title>
+    <link rel="stylesheet" href="css/explain.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">EX</span>
+        <div>
+          <h1>sql-explain-viz</h1>
+          <div class="brand-sub">PostgreSQL JSON &amp; SQLite QUERY PLAN — processamento local</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="segmented" role="tablist" aria-label="Modo de visualizacao">
+          <button type="button" id="mode-single" class="seg-btn is-active" role="tab">Plano unico</button>
+          <button type="button" id="mode-compare" class="seg-btn" role="tab">Antes vs Depois</button>
+        </div>
+
+        <select id="sample-select" class="control-select" aria-label="Planos de exemplo"></select>
+      </div>
+    </header>
+
+    <main class="main-shell">
+      <section id="single-view">
+        <div id="error-banner" class="error-banner" hidden></div>
+        <div id="kpi-strip" class="kpi-strip" aria-live="polite"></div>
+
+        <div class="workbench">
+          <aside class="panel">
+            <div class="panel-head">
+              <h2>Entrada do plano</h2>
+              <label class="btn btn-sm file-label" for="plan-file">Abrir arquivo</label>
+              <input id="plan-file" class="file-input" type="file" accept=".json,.txt,.log" />
+            </div>
+            <textarea
+              id="plan-input"
+              class="plan-textarea"
+              spellcheck="false"
+              placeholder="Cole o JSON de EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ou a saida de EXPLAIN QUERY PLAN..."
+            ></textarea>
+            <div class="panel-actions">
+              <button type="button" id="parse-btn" class="btn btn-primary">Analisar plano</button>
+              <button type="button" id="clear-btn" class="btn">Limpar</button>
+            </div>
+
+            <div class="alerts-section">
+              <div class="panel-head">
+                <h2>Alertas automaticos</h2>
+                <span id="alerts-count" class="count-pill">0</span>
+              </div>
+              <div id="alerts-list" class="alerts-list"></div>
+            </div>
+          </aside>
+
+          <section class="panel canvas-panel">
+            <div class="panel-head">
+              <h2>Arvore de execucao</h2>
+              <div class="zoom-group">
+                <button type="button" id="zoom-out" class="btn btn-sm" aria-label="Reduzir zoom">-</button>
+                <button type="button" id="zoom-fit" class="btn btn-sm">Ajustar</button>
+                <button type="button" id="zoom-in" class="btn btn-sm" aria-label="Aumentar zoom">+</button>
+              </div>
+            </div>
+            <div id="tree-canvas" class="tree-canvas"></div>
+            <div class="legend-bar">
+              <span><i class="legend-dot ok"></i>&lt; 8% excl</span>
+              <span><i class="legend-dot warn"></i>8% – 20% excl</span>
+              <span><i class="legend-dot hot"></i>20% – 40% excl</span>
+              <span><i class="legend-dot crit"></i>&gt;= 40% excl (gargalo)</span>
+            </div>
+          </section>
+
+          <aside class="panel inspector-panel">
+            <div class="panel-head">
+              <h2>Inspecao do no</h2>
+            </div>
+            <div id="inspector-body" class="inspector-body"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="compare-view" hidden>
+        <div id="compare-error" class="error-banner" hidden></div>
+
+        <div class="compare-toolbar">
+          <button type="button" id="compare-run-btn" class="btn btn-primary">Comparar planos</button>
+          <button type="button" id="compare-load-samples" class="btn">Carregar exemplo antes/depois</button>
+        </div>
+
+        <div id="compare-summary" class="kpi-strip"></div>
+
+        <div class="compare-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Antes</h2>
+              <button type="button" id="before-fit" class="btn btn-sm">Ajustar</button>
+            </div>
+            <textarea
+              id="before-input"
+              class="plan-textarea compare-textarea"
+              spellcheck="false"
+              placeholder="Plano original..."
+            ></textarea>
+            <div id="before-canvas" class="tree-canvas compare-canvas"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Depois</h2>
+              <button type="button" id="after-fit" class="btn btn-sm">Ajustar</button>
+            </div>
+            <textarea
+              id="after-input"
+              class="plan-textarea compare-textarea"
+              spellcheck="false"
+              placeholder="Plano otimizado..."
+            ></textarea>
+            <div id="after-canvas" class="tree-canvas compare-canvas"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="js/pg-parser.js" defer></script>
+    <script src="js/sqlite-parser.js" defer></script>
+    <script src="js/diagnostics.js" defer></script>
+    <script src="js/samples.js" defer></script>
+    <script src="js/tree-svg.js" defer></script>
+    <script src="js/app.js" defer></script>
+  </body>
+</html>
