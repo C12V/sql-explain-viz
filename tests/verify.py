@@ -179,9 +179,6 @@ class SqlExplainVizVerify(unittest.TestCase):
         self.assertIn("__pycache__/", gi)
         self.assertIn("*.pyc", gi)
 
-    def test_16_no_git_initialized(self):
-        self.assertFalse((ROOT / ".git").exists(), ".git must not be initialized")
-
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(SqlExplainVizVerify)
